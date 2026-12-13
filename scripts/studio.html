@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>BLOCKADOX Studio</title>
+<style>
+  :root { --bg:#16181d; --panel:#1f232b; --line:#2e333d; --text:#e8eaed; --dim:#9aa0aa; --accent:#4da3ff; --ok:#3fb950; --err:#f85149; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:14px/1.45 "Segoe UI", system-ui, sans-serif; background:var(--bg); color:var(--text); }
+  header { padding:14px 22px; border-bottom:1px solid var(--line); display:flex; align-items:baseline; gap:14px; }
+  header h1 { margin:0; font-size:19px; letter-spacing:.06em; }
+  header span { color:var(--dim); }
+  main { display:grid; grid-template-columns: 300px 1fr 340px; gap:16px; padding:16px 22px; }
+  section { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:14px; }
+  h2 { font-size:12px; text-transform:uppercase; letter-spacing:.08em; color:var(--dim); margin:0 0 10px; }
+  h2:not(:first-child) { margin-top:18px; }
+  label { display:block; margin:6px 0; }
+  input[type=text], select, textarea { width:100%; background:#14161b; color:var(--text); border:1px solid var(--line);
+    border-radius:6px; padding:7px 9px; font:inherit; }
+  textarea { height: calc(100vh - 215px); min-height:380px; font:13px/1.5 Consolas, monospace; resize:vertical; }
+  .chip { display:inline-block; margin:3px 4px 3px 0; padding:4px 9px; border:1px solid var(--line); border-radius:14px;
+    cursor:pointer; background:#14161b; user-select:none; }
+  .chip:hover { border-color:var(--accent); }
+  .char { display:flex; align-items:center; gap:8px; padding:4px 0; }
+  .dot { width:12px; height:12px; border-radius:3px; display:inline-block; }
+  .voice { color:var(--dim); font-size:12px; margin-left:auto; }
+  button { background:#2b313c; color:var(--text); border:1px solid var(--line); border-radius:6px; padding:8px 12px;
+    font:inherit; cursor:pointer; margin:3px 4px 3px 0; }
+  button:hover:not(:disabled) { border-color:var(--accent); }
+  button.primary { background:var(--accent); color:#06121f; border-color:var(--accent); font-weight:600; }
+  button:disabled { opacity:.45; cursor:default; }
+  .bar { height:10px; background:#14161b; border-radius:5px; overflow:hidden; border:1px solid var(--line); margin:8px 0; }
+  .bar > div { height:100%; width:0; background:var(--accent); transition:width .5s; }
+  #stage { font-weight:600; } #eta { color:var(--dim); }
+  pre { white-space:pre-wrap; background:#14161b; border:1px solid var(--line); border-radius:6px; padding:8px;
+    font:12px/1.4 Consolas, monospace; max-height:260px; overflow:auto; margin:8px 0 0; }
+  .msg { white-space:pre-wrap; margin-top:8px; padding:8px; border-radius:6px; display:none; }
+  .msg.err { display:block; background:rgba(248,81,73,.12); border:1px solid var(--err); }
+  .msg.ok { display:block; background:rgba(63,185,80,.12); border:1px solid var(--ok); }
+  details summary { cursor:pointer; color:var(--dim); margin-top:12px; }
+  .row { display:flex; gap:8px; } .row > * { flex:1; }
+  small { color:var(--dim); }
+</style>
+<style>
+:root{--bg:#0b1018;--panel:#131c29;--line:#29364a;--dim:#a5b5cc;--accent:#64e2bd;--text:#f4f7fc}
+body{background:radial-gradient(ellipse at 15% 0,#15263c,transparent 48%),var(--bg);min-height:100vh}
+header{background:#0c131ef2;align-items:center;padding:14px 3%;flex-wrap:wrap}
+header b{color:var(--accent);letter-spacing:.18em}header strong{font-size:12px;color:#91abe0;letter-spacing:.1em}
+nav{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+nav button{background:none;border:none;color:#aabed6;font-weight:600}
+nav button.on{color:#90ffdb;background:#153731}
+main{grid-template-columns:minmax(220px,24%) minmax(340px,1fr) minmax(260px,26%);align-items:start}
+section,.tile{border-radius:14px;padding:18px;box-shadow:0 8px 28px #0002}
+#story,#book{min-height:390px;height:53vh;line-height:1.7;padding:16px;tab-size:2;white-space:pre-wrap}
+textarea,input[type=text],select,pre,input[type=number]{background:#0b131f;border:1px solid #304057;border-radius:8px;color:var(--text);font-size:13px}
+input[type=number]{width:100%;padding:8px}input{accent-color:var(--accent)}
+label,small{color:#b5c4da;font-size:12px}button{border-radius:8px;background:#1f2d41;transition:background .15s}
+button:hover:not(:disabled){background:#34536b;color:white}button.primary{color:#09251e}
+h2{color:#99b2d7;letter-spacing:.12em;font-size:11px}h3{margin:6px 0 12px;font-size:22px}
+.page{display:grid;margin:20px 3%;gap:18px;grid-template-columns:1fr 1.6fr}
+[hidden]{display:none!important}
+#rail{padding:10px 3%;background:#101928;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+#rail strong{color:#74e8c1}#meters{margin-left:auto;color:#b8c9df;font:12px Consolas}
+#board{min-width:0}#notice{position:sticky;top:0;z-index:5;margin:0 3%;padding:0 12px;background:#183f3b;white-space:pre-line;overflow-wrap:anywhere}
+#notice:not(:empty){padding:10px 12px;border-radius:8px}
+#notice.bad{background:#572c34}#player{background:#060a10;width:min(100%,320px);aspect-ratio:9/16;border-radius:12px;display:block;margin:auto}
+.tile{border:1px solid var(--line);background:#182438;padding:12px;margin:10px 0;overflow-wrap:anywhere}
+.tile small{display:block;white-space:pre-line;margin-bottom:4px}
+#timeline{max-height:360px;overflow:auto}#timeline button{width:100%;text-align:left;font-size:12px}
+#timeline button:nth-child(odd){border-left:3px solid #64e2bd}
+#duration{color:#8fffd1}#log:empty{display:none}
+#gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:10px}
+#library .chip{font-size:12px}.row>*{min-width:0}.bar{height:7px}
+@media(max-width:930px){main,.page{grid-template-columns:1fr}main>section:nth-child(2){grid-row:1}}
+</style></head><body>
+<header><h1><b>◈</b> BLOCKADOX</h1><strong>STUDIO / 13</strong>
+<nav><button data-tab="edit" class="on">Production</button><button data-tab="audioPage">Audio Studio</button><button data-tab="universe">Series bible</button><button data-tab="library">Library</button><button data-tab="review">Screening room</button><button data-tab="settings">Settings</button></nav></header>
+<div id="rail"><strong id="working">Standalone</strong><span id="duration">Check script for timing</span><span id="meters">Local renderer</span></div>
+<div id="notice" role="status"></div>
+<div class="page" id="universe" hidden><section><h2>Series dashboard</h2><h3 id="seriesTitle">Choose a series</h3>
+<div id="summary"></div><div id="seasons"></div>
+<button id="newSeries">New series</button><button id="newEp">Next episode</button>
+<p><small>Record the events of approved episodes in history. Update injuries, discoveries and unanswered questions before drafting the next episode.</small></p></section>
+<section><h2>Continuity editor · JSON</h2><textarea id="book" spellcheck="false"></textarea>
+<button id="saveBible" class="primary">Save bible</button><button id="reloadBook">Reload saved copy</button></section></div>
+<div class="page" id="library" hidden><section><h2>Characters and voices</h2><div id="people"></div><h2>Location guide</h2><div id="places"></div></section>
+<section><h2>Supernatural abilities</h2><div id="powers"></div><h2>Animations</h2><div id="anims"></div><p><small>Click an item to copy a JSON beat. Replace the actor, target and destination to fit your scene.</small></p></section></div>
+<div class="page" id="review" hidden><section><h2>Preview player</h2><video id="player" controls playsinline></video><p id="now"></p></section>
+<section><h2>Completed gallery</h2><div id="gallery"></div><h2>Social export</h2>
+<label>Platform<select id="platform"></select></label><label>Caption<input id="caption" type="text"></label>
+<label>Description<input id="description" type="text"></label><label>Hashtags (optional)<input id="tags" type="text"></label>
+<button class="primary" id="export">Export selected master</button><button id="showExports">Open exports</button>
+<p><small>Watermark-free H.264 + AAC with burned captions, SRT, thumbnail and metadata. Nothing is uploaded.</small></p></section></div>
+<div class="page" id="settings" hidden><section><h2>Project preferences</h2><label>Default series duration (seconds)<input id="defaultDuration" type="number" min="65" max="90" value="75"></label>
+<label>Default direction<select id="defaultStyle"></select></label><button id="prefs">Save defaults</button>
+<p>Preview · 360 × 640<br>Standard · 1080 × 1920 / 8 samples<br>High · 1080 × 1920 / 64 samples</p><small>30 fps · local EEVEE · one render at a time</small></section>
+<section><h2>Storage manager</h2><pre id="rootDir"></pre><div id="folders"></div><small>Keep active frames for recovery. Move unused previous_ folders to a backup drive with Studio stopped.</small></section></div>
+<div class="page" id="audioPage" hidden>
+<section><h2>Audio Studio</h2><label>Voice engine <select id="engine"><option value="kokoro">Kokoro 82M</option><option value="piper">Piper</option><option value="winrt">Windows</option></select></label>
+<h3>Cast auditions</h3><input id="testLine" maxlength="240" value="Wait. Why did everything go quiet?" aria-label="Audition line">
+<div id="audioCast"></div><small>Voice overrides apply to Kokoro. Other engines use each character's original profile.</small>
+<h3>Sound library</h3><div id="audioShelf"></div><small>Scene choices in the script override episode beds.</small></section>
+<section><h2>Mix desk</h2><label>Preset <select id="profile"></select></label>
+<div id="faders"></div><p><button id="defaults">Reset to defaults</button> <button id="listenMix">Preview audio only</button></p>
+<audio id="monitor" controls style="width:100%"></audio><p id="audioStatus" role="status">Load a story in Production to preview its mix.</p>
+<small>Mute and solo affect saved levels. Reset before saving if you only wanted to isolate a track.</small>
+<p><button onclick="tab('edit')">Back to production</button></p></section></div>
+<main id="edit">
+  <section>
+    <h2>Series and season</h2><select id="series" aria-label="Choose series"></select>
+<div class="row"><label>Season<input type="number" min="1" id="season" value="1"></label><label>Episode<input type="number" min="1" id="episode" value="1"></label><label>Target (s)<input type="number" min="65" max="90" id="target" value="75"></label></div>
+<button id="selectEp">Open number</button><button id="nextEp">New episode</button><h2>Episode</h2>
+    <label>File name <input type="text" id="name" value="my_episode"></label>
+    <label>Open existing <select id="load"><option value="">—</option></select></label>
+    <h2>Characters</h2>
+    <div id="chars"></div>
+    <h2>Environments <small>(click to add a scene)</small></h2>
+    <div id="envs"></div>
+    <div id="envinfo"><small>Hover an environment for marks, seats and props.</small></div>
+    <h2>Direction</h2>
+    <div class="row">
+      <label>Style<select id="style"><option value="">From script</option></select></label>
+      <label>Default shot<select id="shot"><option value="">From script</option><option value="auto">Automatic</option></select></label>
+    </div>
+    <label>Camera intensity <output id="level">From script</output>
+      <input type="range" id="force" min="0" max="2" value="1" step="0.1"></label>
+    <small>Use CAMERA before a beat to override a single shot.</small>
+    <h2>Audio</h2>
+    <div class="row">
+      <button onclick="tab('audioPage')">Voices, music &amp; mix</button>
+    </div>
+  </section>
+
+  <section>
+    <h2>Story editor</h2>
+<button id="saveDraft">Save draft</button><label class="chip">Import JSON or text<input id="importFile" type="file" accept=".json,.txt" hidden></label>
+    <textarea id="story" spellcheck="false"></textarea>
+    <h2>Timeline</h2><small>Check script to estimate. Apply converts text to structured JSON. Voice applies to the speaker throughout the episode.</small>
+<div class="row"><label>Beat<input type="number" value="1" id="beatNo" min="1"></label><label>Voice<select id="voiceChoice"><option value="">Keep</option></select></label><label>Emotion<select id="emotionChoice"><option value="">Keep</option></select></label></div>
+<div class="row"><label>Tone<select id="toneChoice"><option value="">Keep</option></select></label><label>Camera<select id="beatShot"><option value="">Keep</option></select></label><button id="applyBeat">Apply</button></div><div id="timeline"></div>
+<details><summary>Story syntax</summary><pre id="help"></pre></details>
+  </section>
+
+  <section>
+    <h2>Generate</h2>
+    <button id="check">Check script</button><br>
+    <button class="primary" data-q="preview">Preview (360×640)</button>
+    <button class="primary" data-q="standard">Standard (1080x1920)</button><button data-q="final">High (1080×1920)</button><br>
+    <button data-q="preview" data-remix="1" title="New voices/subtitles/music over the rendered preview frames">Remix preview audio/subs</button>
+    <button data-q="standard" data-remix="1">Remix standard</button>
+    <button data-q="final" data-remix="1" title="New voices/subtitles/music over the rendered final frames">Remix high audio/subs</button><br>
+    <label><input type="checkbox" id="fresh"> Re-render from scratch (ignore cached frames)</label>
+    <div id="msg" class="msg"></div>
+    <h2>Progress</h2>
+    <div><span id="stage">idle</span> <span id="pmsg"></span></div>
+    <div class="bar"><div id="pbar"></div></div>
+    <div id="eta"></div>
+    <button id="cancel" disabled>Cancel</button>
+    <button id="open" disabled>Open video</button>
+    <button id="folder">Completed folder</button>
+    <h2>Render queue</h2><div id="queue"></div><pre id="log"></pre>
+    <small>An interrupted or cancelled render resumes from the last finished frame next time.</small>
+  </section>
+</main>
+<script>
+const $ = s => document.querySelector(s);
+const EXAMPLE = `TITLE: Park Prank
+MUSIC: bdx_bounce
+
+SCENE park
+ZOE sits bench
+MAX at stand2 facing zoe
+
+MAX (happy, gesture): Zoe! Want to see a magic trick?
+ZOE (sarcastic): Oh great. Another trick.
+MAX jumps
+& ZOE reacts shocked!
+MAX falls!
+ZOE laughs 1.4
+ZOE (happy): Ten out of ten. Best trick ever.
+MAX (sad): Worth it.
+PAUSE 0.6
+`;
+let META = null;
+
+async function api(path, body) {
+  const r = await fetch(path, body === undefined ? {} : {method: "POST", headers: {"Content-Type": "application/json"},
+                                                         body: JSON.stringify(body)});
+  return r.json();
+}
+function msg(text, ok) { const m = $("#msg"); m.textContent = text; m.className = "msg " + (ok ? "ok" : "err"); }
+function direction() {
+  const cfg={};
+  for(const k of ["style","shot"]) if($("#"+k).value) cfg[k]=$("#"+k).value;
+  if($("#force").dataset.changed) cfg.intensity=Number($("#force").value);
+  return cfg;
+}
+$("#force").oninput=()=>{$("#force").dataset.changed="1"; $("#level").textContent=$("#force").value;};
+function payload(extra) {
+  return Object.assign({...seriesInfo(),cinema:direction(), name: $("#name").value, story: $("#story").value, music: $("#music").value,
+    mixer: collectMix(),engine: $("#engine").value, fresh: $("#fresh").checked,
+    characters: [...document.querySelectorAll(".charbox:checked")].map(c => c.value)}, extra);
+}
+function fmt(s) { if (s == null) return ""; s = Math.round(s); return `${Math.floor(s / 60)}m ${String(s % 60).padStart(2, "0")}s`; }
+
+async function init() {
+  META = await api("/api/meta");
+  for (const [key,items] of [["style",META.styles],["shot",META.shots]])
+    for (const v of items) $("#"+key).add(new Option(v==="anime"?"Anime-inspired":v.replaceAll("_"," ").replace(/^./,c=>c.toUpperCase()),v));
+  $("#help").textContent = META.help;
+  for (const [n, c] of Object.entries(META.characters)) {
+    const rgb = c.color.map(v => Math.round(v * 255)).join(",");
+    $("#chars").insertAdjacentHTML("beforeend", `<label class="char"><input type="checkbox" class="charbox" value="${n}" checked>
+      <span class="dot" style="background:rgb(${rgb})"></span>${n.toUpperCase()}<span class="voice">${c.voice || ""}</span></label>`);
+  }
+  for (const [n, e] of Object.entries(META.environments)) {
+    const chip = document.createElement("span");
+    chip.className = "chip"; chip.textContent = n;
+    chip.onclick = () => { const t = $("#story"); t.value = t.value.replace(/\s*$/, "") + `\n\nSCENE ${n}\n`; t.focus(); };
+    chip.onmouseenter = () => $("#envinfo").innerHTML =
+      `<small><b>${n}</b><br>marks: ${e.marks.join(", ")}<br>seats: ${e.seats.join(", ") || "—"}<br>props: ${e.props.join(", ")}</small>`;
+    $("#envs").appendChild(chip);
+  }
+  for (const n of META.episodes) $("#load").insertAdjacentHTML("beforeend", `<option>${n}</option>`);
+  $("#story").value = localStorage.getItem("bdx_story") || EXAMPLE;
+  mountAudio();
+  $("#name").value = localStorage.getItem("bdx_name") || "park_prank";
+  await dashboard();library();poll();
+}
+$("#story").oninput = () => {
+ localStorage.setItem("bdx_story",val("story"));
+ try {const o=JSON.parse(val("story")); if(o.audio||o.cinema?.style==="mystery")restoreMix({...(o.cinema?.style==="mystery"?{music:"borrowed_seconds"}:{}),...o.audio})}catch{}
+};
+$("#name").oninput = () => localStorage.setItem("bdx_name", $("#name").value);
+$("#load").onchange = async e => {
+  if (!e.target.value) return;
+  const r = await api("/api/load?name=" + e.target.value);
+  loaded=r.name;let a=r.data||{};set("series",a.series||"");set("season",a.season||1);set("episode",a.episode||1);set("target",a.target_seconds||val("defaultDuration"));fields(a.social);drawBook();
+  restoreMix({...(a.cinema?.style==="mystery"?{music:"borrowed_seconds"}:{}),...a.audio});
+  const cfg=r.cinema||{};
+  for(const k of ["style","shot"]) $("#"+k).value=cfg[k]||"";
+  $("#force").value=cfg.intensity??1;
+  $("#level").textContent=cfg.intensity??"From script";
+  $("#force").dataset.changed=cfg.intensity==null?"":"1";
+  txt("timeline","");txt("duration","Check script for timing");
+  $("#name").value = r.name; $("#story").value = r.story; msg(`Loaded ${r.name}`, true);
+};
+document.querySelectorAll("button[data-q]").forEach(b => b.onclick = async () => {
+  const r = await api("/api/generate", payload({quality: b.dataset.q, remix: !!b.dataset.remix}));
+  if (r.ok) { loaded=val("name");msg(`Queued ${b.dataset.remix ? "remix" : "render"} (${b.dataset.q})…`, true);} else msg(r.error, false);
+  poll();
+});
+$("#cancel").onclick = () => api("/api/cancel", {});
+$("#open").onclick = async () => { const r = await api("/api/open", {}); if (!r.ok) msg(r.error, false); };
+$("#folder").onclick = () => api("/api/folder", {});
+
+let timer = null;
+async function poll() {
+  clearTimeout(timer);
+  const s = await api("/api/status");
+  jobsView(s);
+  const p = s.progress || {};
+  $("#stage").textContent = s.running ? (p.stage || "starting") : (p.stage === "done" ? "done" : p.stage === "error" ? "error" : "idle");
+  $("#pmsg").textContent = s.name ? `— ${s.name} (${s.quality})` + (p.msg && p.stage !== "error" ? `: ${p.msg}` : "") : "";
+  const pct = p.stage === "render" ? p.pct : p.stage === "done" ? 100 : p.stage === "encode" ? 98 : p.stage === "mix" ? 95 : p.pct || 0;
+  $("#pbar").style.width = (s.running || p.stage === "done" ? pct : 0) + "%";
+  $("#eta").textContent = s.running ? `elapsed ${fmt(p.elapsed_s)}` + (p.eta_s ? ` · remaining ≈ ${fmt(p.eta_s)}` : "") : "";
+  $("#cancel").disabled = !s.running;
+  $("#open").disabled = !(p.stage === "done" && p.video);
+  document.querySelectorAll("button[data-q]").forEach(b => b.disabled = false);
+  $("#log").textContent = s.log.join("\n");
+  if (!s.running && p.stage === "error") msg(p.msg, false);
+  if (!s.running && p.stage === "done" && s.exit === 0 && !el("msg").textContent) msg(`✓ Finished: ${p.video}`, true);
+  timer = setTimeout(poll, s.running ? 1500 : 5000);
+}
+let dash,loaded="",selected="",bookDraft=null,cache="";
+const el=id=>document.getElementById(id),val=id=>el(id).value,set=(id,x)=>el(id).value=x,
+txt=(id,x)=>el(id).textContent=x,btn=(parent,label,fn)=>{let b=document.createElement("button");b.textContent=label;b.onclick=fn;parent.append(b);return b;},
+tile=(id,head,detail)=>{let box=document.createElement("div"),t=document.createElement("strong"),s=document.createElement("small");box.className="tile";t.textContent=head;s.textContent=detail;box.append(t,s);el(id).append(box);return box;};
+function notice(x,bad=false){txt("notice",x);el("notice").classList.toggle("bad",bad)}
+function tab(n){for(let b of document.querySelectorAll("[data-tab]")){el(b.dataset.tab).hidden=b.dataset.tab!==n;b.classList.toggle("on",b.dataset.tab===n)}notice("")}
+document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>tab(b.dataset.tab));
+function social(){return {caption:val("caption"),description:val("description"),hashtags:val("tags").split(/\s+/).filter(Boolean)}}
+function fields(m={}){set("caption",m.caption||"");set("description",m.description||"");set("tags",(m.hashtags||[]).join(" "))}
+function seriesInfo(){return {series:val("series"),season:+val("season"),episode:+val("episode"),target:+val("target"),loaded,revision_ok:true,social:social()}}
+function pretty(x){return JSON.stringify(x,null,2)}
+function setStory(x){set("story",typeof x==="string"?x:pretty(x));el("story").oninput()}
+function mark(){txt("working",val("series")?val("series")+"  /  S"+val("season")+"  E"+val("episode"):"Standalone")}
+function drawBook(){
+  mark();bookDraft=dash.books.find(x=>x.id===val("series"));set("book",bookDraft?pretty(bookDraft):"");
+  txt("seriesTitle",bookDraft?.title||"Standalone");txt("summary","");txt("seasons","");
+  if(!bookDraft)return;
+  tile("summary",Object.keys(bookDraft.characters).length+" characters · "+Object.keys(bookDraft.locations).length+" places",bookDraft.lore);
+  tile("summary","Open questions",bookDraft.mysteries.join("\n"));
+  for(let h of bookDraft.history){
+    const card=tile("seasons","S"+h.season+" E"+h.episode+" / "+(h.title||""),h.summary);
+    btn(card,"Open",()=>openNumber(h.season,h.episode))
+  }
+}
+function numberName(s,e){return val("series")+"_s"+String(s).padStart(2,"0")+"e"+String(e).padStart(2,"0")}
+function openNumber(s,e){let name=numberName(s,e);if(!dash.episodes.includes(name))return notice("No saved script named "+name,true);set("load",name);el("load").onchange();tab("edit")}
+el("selectEp").onclick=()=>openNumber(+val("season"),+val("episode"));
+el("series").onchange=drawBook;
+for(let k of ["season","episode"])el(k).oninput=mark;
+el("reloadBook").onclick=()=>dashboard(val("series"));
+el("newSeries").onclick=()=>{
+ let id=prompt("New series ID, for example night_shift");if(!id)return;
+ let title=prompt("Series title");if(!title)return;
+ let characters={};for(let n of Object.keys(META.characters))characters[n]={preset:n,voice:n,role:"support",personality:"",abilities:[],injuries:[],inventory:[],transformations:[],progression:[]};
+ set("book",pretty({id,title,characters,relationships:[],locations:{house:""},lore:"",events:[],history:[],mysteries:[]}));
+ notice("Edit the profiles and save the new bible.")
+};
+el("saveBible").onclick=async()=>{try{let r=await api("/api/bible",JSON.parse(val("book")));if(!r.ok)throw Error(r.error);await dashboard(r.book.id);notice("Saved revision "+r.book.revision)}catch(e){notice(e.message,true)}};
+el("nextEp").onclick=el("newEp").onclick=()=>{
+ if(!bookDraft)return notice("Choose a series first.",true);
+ let season=+val("season"),episode=Math.max(0,...bookDraft.history.filter(x=>x.season===season).map(x=>x.episode))+1;
+ while(dash.episodes.includes(numberName(season,episode)))episode++;
+ set("episode",episode);set("target",val("defaultDuration"));set("name",numberName(season,episode));set("load","");loaded="";fields();
+ const actor=Object.keys(bookDraft.characters)[0];set("style",val("defaultStyle"));set("shot","auto");
+ setStory({series:bookDraft.id,season,episode,title:"Untitled",characters:{[actor]:{}},audio:{engine:"kokoro",music:val("defaultStyle")==="mystery"?"borrowed_seconds":"morning_walk",music_gain:.17,subtitles:true},scenes:[{id:"hook",env:Object.keys(bookDraft.locations)[0],lighting:"mysterious",intro:0,cast:{[actor]:{at:[0,-2],heading:0}},beats:[{say:actor,text:"Replace this line.",emotion:"neutral"}]}]});
+ mark();tab("edit");notice("Draft ready. Paste structured JSON or write a Studio script.")
+};
+function library(){
+ for(let [k,c] of Object.entries(META.characters))tile("people",k.toUpperCase(),c.voice);
+ for(let [k,c] of Object.entries(META.environments))tile("places",k,"Marks · "+c.marks.join(", ")+"\nProps · "+c.props.join(", "));
+ for(let [id,arr] of [["powers",dash.powers],["anims",dash.animations]])for(let k of arr){
+   let obj={do:"max",dur:1.5};if(id==="powers"){obj.power=k;if(!["eyes","transform","levitate","shield"].includes(k))obj.target="sam"}
+   else {obj.action=k;if(["walk","run"].includes(k))obj.to=[1,0];if(k==="sit")obj.seat="bench";if(k==="grab")obj.prop="box"}
+   btn(el(id),k,async()=>{await navigator.clipboard.writeText(JSON.stringify(obj));notice("Copied "+k+" beat")}).className="chip"
+ }
+ for(let [id,a] of [["voiceChoice",Object.keys(META.characters)],["emotionChoice",dash.emotions],["toneChoice",dash.tones],["beatShot",META.shots],["platform",dash.platforms],["defaultStyle",META.styles]])for(let k of a)el(id).add(new Option(k,k));
+ set("defaultDuration",localStorage.getItem("bdx_target")||75);set("target",val("defaultDuration"));set("defaultStyle",localStorage.getItem("bdx_style")||"mystery");
+ txt("rootDir",dash.root);
+ for(let f of ["episodes","production","cache","exports"]){
+   let box=tile("folders",f,"");btn(box,"Measure",async()=>{let r=await api("/api/storage",{folder:f});box.querySelector("small").textContent=r.ok?r.gb+" GB":r.error});
+   btn(box,"Open",()=>api("/api/storage",{folder:f,open:true}))
+ }
+}
+async function dashboard(id=""){
+ dash=await api("/api/dashboard");el("series").replaceChildren(new Option("Standalone",""));
+ for(let b of dash.books)el("series").add(new Option(b.title,b.id));
+ el("load").replaceChildren(new Option("Choose episode",""));for(let n of dash.episodes)el("load").add(new Option(n,n));
+ set("series",id);drawBook()
+}
+el("prefs").onclick=()=>{if(!el("defaultDuration").checkValidity())return notice("Use 65 to 90 seconds.",true);localStorage.setItem("bdx_target",val("defaultDuration"));localStorage.setItem("bdx_style",val("defaultStyle"));notice("Defaults saved for new episodes.")};
+el("saveDraft").onclick=async()=>{let r=await api("/api/save",payload());if(r.ok){loaded=val("name");await dashboard(val("series"))}notice(r.ok?"Saved "+loaded:r.error,!r.ok)};
+el("importFile").onchange=async e=>{if(e.target.files[0]){loaded="";setStory(await e.target.files[0].text());notice("Imported. Check the episode name and series before saving.")}};
+el("check").onclick=async()=>{
+ let r=await api("/api/check",payload());if(!r.ok)return notice(r.error,true);
+ txt("timeline","");txt("duration","Estimate "+r.estimate+"s · target "+val("target")+"s");
+ notice(r.summary+" · Select a beat to edit. Preview gives exact timing.");
+ r.timeline.forEach((x,i)=>btn(el("timeline"),x.start.toFixed(1)+"s  /  "+x.actor+"  ·  "+x.label+"  /  "+x.shot,()=>{
+   el("beatNo").value=i+1;el("beatNo").focus()
+ }));
+};
+el("applyBeat").onclick=async()=>{
+ let r=await api("/api/check",payload());if(!r.ok)return notice(r.error,true);
+ let data=r.data,b=data.scenes.flatMap(s=>s.beats)[+val("beatNo")-1];if(!b)return notice("Select a valid beat number.",true);
+ if(val("voiceChoice")&&b.say){
+ data.characters[b.say].voice=val("voiceChoice");
+ if(data.audio?.voices && cast14[val("voiceChoice")]) data.audio.voices[b.say]=cast14[val("voiceChoice")];
+ }
+ if(val("emotionChoice"))b.emotion=val("emotionChoice");
+ if(val("toneChoice"))b.tone=val("toneChoice");
+ if(val("beatShot"))b.camera={...b.camera,type:val("beatShot")};
+ setStory(data);el("check").onclick()
+};
+function jobsView(s){
+ let m=s.meters||{};txt("meters","GPU "+(m.gpu_mib??"-")+" MiB   RAM "+(m.ram_mib??"-")+" MiB   Free "+(m.free_gb??"-")+" GB");
+ let key=JSON.stringify(s.jobs);if(key===cache)return;cache=key;txt("queue","");txt("gallery","");
+ for(let j of [...s.jobs].reverse()){
+  let done=j.state==="done",box=tile(done?"gallery":"queue",j.name,j.quality+" · "+j.state+" "+(j.note||""));
+  if(done)btn(box,"Play",async()=>{selected=j.id;el("player").src="/media/"+j.id;txt("now",j.name+" / "+j.quality);fields(j.social);tab("review")});
+  else if(j.state!=="pausing"){let op=["queued","running"].includes(j.state)?"cancel":"resume";btn(box,op,async()=>{let r=await api("/api/queue",{id:j.id,op});if(!r.ok)notice(r.error,true);poll()})}
+ }
+ if(!el("queue").children.length)txt("queue","Queue clear");
+}
+el("showExports").onclick=()=>api("/api/storage",{folder:"exports",open:true});
+el("export").onclick=async()=>{let r=await api("/api/export",{id:selected,platform:val("platform"),...social()});notice(r.ok?"Saved "+r.path:r.error,!r.ok)};
+const cast14={max:"am_fenrir",sam:"am_echo",zoe:"af_heart"}, buses14=["voice","music","sfx","ambience"];
+const profiles={balanced:[1,.17,.44,.035],comedy:[1,.19,.48,.03],action:[1,.21,.61,.04],mystery:[1,.14,.38,.055],emotional:[1,.22,.29,.03]};
+let extraVoices={};
+function restoreMix(c){
+ extraVoices=c.voices||{};
+ set("engine",c.engine||"kokoro");set("music",c.music===null?"":c.music||"morning_walk");set("room14",c.ambience===null?"":c.ambience||"auto");
+ for(let [a,v] of Object.entries(cast14))set("role"+a,c.voices?.[a]||v);
+ set("profile","balanced"); applyFaders(buses14.map((b,i)=>c[b+"_gain"]??profiles.balanced[i]))
+}
+function applyFaders(levels){buses14.forEach((b,i)=>{set("vol"+b,levels[i]);el("vol"+b).oninput();for(let m of ["mute","solo"])el(m+b).checked=false})}
+function collectMix(){
+ let a={voices:{...extraVoices},ambience:val("room14")||null}, solo=buses14.some(b=>el("solo"+b).checked);
+ for(let b of buses14)a[b+"_gain"]=el("mute"+b).checked||(solo&&!el("solo"+b).checked)?0:+val("vol"+b);
+ for(let b in cast14)a.voices[b]=val("role"+b);
+ return a
+}
+async function monitor14(url,label){
+ txt("audioStatus",label);let p=el("monitor");p.src=url;try{await p.play()}catch{txt("audioStatus",label+" · press play")}
+}
+async function listen14(actor){
+ txt("audioStatus","Preparing local audio…");try{
+ const r=await api("/api/audio",payload({actor,line:val("testLine")}));
+ if(!r.ok)throw Error(r.error);await monitor14(r.url,r.mode)
+ }catch(e){txt("audioStatus",e.message)}
+}
+function mountAudio(){
+ function row(parent,title,id,list,click){
+ let d=document.createElement("p"),s=document.createElement("select");s.id=id;s.setAttribute("aria-label",title);
+ for(let v of list)s.add(new Option(v.replaceAll("_"," ")||"Off",v));d.append(title+" ",s);btn(d,"Listen",click);el(parent).append(d)
+ }
+ for(let a in cast14)row("audioCast",a,"role"+a,META.voices,()=>listen14(a));
+ for(let [k,id,items] of [["music","music",["",...META.tracks]],["ambience","room14",["auto","",...META.rooms]],["sfx","fx14",META.sounds]])
+ row("audioShelf",k,id,items,()=>{let v=val(id);if(!v||v==="auto")return txt("audioStatus","Select a specific sound first.");monitor14("/listen/"+k+"/"+v,v)});
+ for(let k in profiles)el("profile").add(new Option(k,k));
+ for(let b of buses14){
+ let d=document.createElement("p");d.innerHTML='<strong>'+b+'</strong> <output id="meter'+b+'"></output><br><input aria-label="'+b+' gain" type="range" min="0" step=".005" max="2" id="vol'+b+'"> <label><input type="checkbox" id="mute'+b+'"> Mute</label> <label><input type="checkbox" id="solo'+b+'"> Solo</label>';
+ el("faders").append(d);el("vol"+b).oninput=()=>txt("meter"+b,Math.round(1000*val("vol"+b))/10+"%")
+ }
+ const scoreDefaults={mystery:"borrowed_seconds",action:"clockwork_chase",comedy:"pocket_mischief"};
+ el("profile").onchange=()=>{applyFaders(profiles[val("profile")]);if(scoreDefaults[val("profile")])set("music",scoreDefaults[val("profile")])};
+ el("style").addEventListener("change",()=>{if(val("style")==="mystery"&&["morning_walk","bdx_bounce","hidden_minute"].includes(val("music")))set("music","borrowed_seconds")});
+ el("defaults").onclick=()=>restoreMix({});el("listenMix").onclick=()=>listen14(null);
+ restoreMix({});try{const saved=JSON.parse(val("story"));restoreMix({...(saved.cinema?.style==="mystery"?{music:"borrowed_seconds"}:{}),...saved.audio})}catch{}
+}
+init();
+</script>
+</body>
+</html>
